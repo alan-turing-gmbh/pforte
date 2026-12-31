@@ -1,0 +1,95 @@
+# An example configuration of the Pforte, every setting with its meaning:
+#
+#     mkdir -p ~/.config/pforte
+#     pforte example > ~/.config/pforte/pforte.toml
+#
+# Then change the models. The Pforte reads the file once, when it starts.
+# ~/ and ${VAR} are filled in, in paths, commands and URLs.
+
+# Where clients connect: 127.0.0.1 for this machine only, 0.0.0.0 for the
+# network. Every client needs a key either way. The connection is plain HTTP:
+# across networks of others put a VPN or a proxy with HTTPS in front.
+listen = "127.0.0.1:7810"
+# Stop the model this long after the last request ("0s": never)
+idle_stop = "30m"
+# How long a request waits for a slot before it gets a 503; a client may
+# ask for more with the header X-Pforte-Max-Wait (seconds), up to the max
+queue_timeout = "10m"
+max_queue_timeout = "4h"
+# How long the model server may take for the first byte of an answer
+upstream_timeout = "15m"
+# The largest request (MiB); pictures travel inside it
+# max_body_mb = 50
+# The admin socket defaults to $XDG_RUNTIME_DIR/pforte/admin.sock, the
+# clients and loaded.json to ~/.local/share/pforte
+# admin_socket = "/run/user/1000/pforte/admin.sock"
+# state_dir = "~/.local/share/pforte"
+
+[memory]
+# "auto": an amdgpu card if there is one (VRAM and GTT), else the RAM;
+# "none" switches the checks and the guard off. Cards of other makers are not
+# measured: with one that has its own memory leave needs_gb out, so nobody
+# waits for RAM the model does not take
+probe = "auto"
+# which amdgpu card, if there are several; without it the first one
+# card = "card0"
+# kept free on top of needs_gb of a model (GiB)
+reserve_gb = 2.0
+# RAM kept free beside a model, for everything else on the machine (GiB). On
+# unified memory the model comes out of the RAM too. 8 suits a machine with
+# 64 GiB or more; take less on a small one
+ram_reserve_gb = 8.0
+# stop the model at once when the free RAM falls below this (GiB, 0: off).
+# Keep it below ram_reserve_gb, else a model that just fits is stopped again
+guard_gb = 6.0
+# how often the guard looks
+# guard_interval = "1s"
+# how long a load waits for free memory before the waiting requests fail
+wait = "2h"
+
+# A server the Pforte runs itself: llama.cpp's llama-server. Its process
+# ends with the Pforte.
+[[models]]
+id = "my-model"
+name = "My Model Q4"
+aliases = ["default"]
+upstream = "http://127.0.0.1:8081"
+# requests the server works on at once: llama-server -np
+slots = 2
+# memory the loaded model takes, measured (GiB): what `pforte top` shows as
+# used after loading minus before. Without it nothing is checked
+needs_gb = 22
+# optional: stay loaded this long after a request for the next one of the
+# same client although others want another model, so a chat does not load the
+# model anew for every message. Clients with a higher priority do not wait
+# for it, the others at most half of queue_timeout
+linger = "3m"
+cmd = ["llama-server", "-m", "~/models/my-model-Q4_K_M.gguf", "--alias", "my-model",
+  "--host", "127.0.0.1", "--port", "8081", "-c", "65536", "-np", "2", "--jinja"]
+# optional: more variables for its environment
+# env = { GGML_VK_VISIBLE_DEVICES = "0" }
+# answers 200 once the server can serve
+ready_path = "/health"
+start_timeout = "5m"
+# a server that has not stopped after this long is killed
+# stop_timeout = "1m"
+
+# A server started in the background: a container. It keeps running when the
+# Pforte restarts, and the next Pforte adopts it. (A plain background process
+# does not outlive a systemd unit: systemd stops it with the Pforte.)
+# examples/llama.sh in the repository is such a script: llama.cpp in Docker,
+# without network, on a Unix socket.
+[[models]]
+id = "other-model"
+upstream = "unix://${HOME}/.local/share/pforte/run/llama.sock"
+slots = 1
+needs_gb = 40
+start = ["~/bin/llama.sh", "start", "other-model", "-m", "/models/other-model-Q5_K_M.gguf",
+  "-c", "32768", "-np", "1", "-ngl", "999", "--jinja"]
+stop = ["~/bin/llama.sh", "stop"]
+# optional: exits 0 while it runs, so a crash during the start shows at once
+alive = ["~/bin/llama.sh", "alive"]
+# optional: its last lines, for the log when a start fails
+logs = ["~/bin/llama.sh", "logs"]
+# send one short request after the start, so the first real one is fast
+warmup = true

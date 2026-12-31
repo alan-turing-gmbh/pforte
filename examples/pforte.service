@@ -1,0 +1,25 @@
+# The Pforte as a systemd user unit:
+#
+#     mkdir -p ~/.config/systemd/user
+#     cp examples/pforte.service ~/.config/systemd/user/
+#     systemctl --user daemon-reload
+#     systemctl --user enable --now pforte
+#     journalctl --user -u pforte -f
+#
+# It runs while you are logged in; `loginctl enable-linger` lets it start with
+# the machine. After a change of pforte.toml: systemctl --user restart pforte
+[Unit]
+Description=Pforte: one queue in front of local language models
+
+[Service]
+Type=exec
+# where `go install` puts it; adjust the path if yours is elsewhere
+ExecStart=%h/go/bin/pforte serve
+Restart=on-failure
+RestartSec=5
+# longer than the stop_timeout of a model
+TimeoutStopSec=90
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

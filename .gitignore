@@ -1,0 +1,6 @@
+# rules and configuration of our own machines, a repository of its own (ADR 0003)
+/deploy/
+/pforte
+/dist/
+*.key
+.DS_Store

@@ -1,0 +1,257 @@
+/* The page of the Pforte: colours and type of turing.technology, with the
+   gatehouse by day and by night. */
+@font-face { font-family: "Schibsted Grotesk"; src: url(fonts/schibsted-grotesk.woff2) format("woff2"); font-weight: 400 900; font-display: swap }
+@font-face { font-family: "Pforte Mono"; src: url(fonts/pforte-mono.woff2) format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: "Pforte Mono"; src: url(fonts/pforte-mono-600.woff2) format("woff2"); font-weight: 600; font-display: swap }
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#F5F3EE, #0E1922);
+  --sand: light-dark(#EBE6DB, #15242F);
+  --ink: light-dark(#14232E, #EDEFEF);
+  --soft: light-dark(#3A4852, #C3CBD0);
+  --muted: light-dark(#4F5B65, #A5B0B7);
+  --rule: light-dark(#D3CDC1, #2C3F4C);
+  --accent: #C24B2C;
+  --accent-hover: #A33D22;
+  --link: light-dark(#A83E22, #EE9A7D);
+  --band: light-dark(#14232E, #070E14);
+  --panel: light-dark(#1E303D, #101D27);
+  --brickwork: light-dark(#A33D22, #7A2E1C);
+  --editor: light-dark(#0C7780, #3FB3B8);
+  --bench: light-dark(#B3AC9F, #566874);
+
+  --sky-1: light-dark(#F5F3EE, #0E1922);
+  --sky-2: light-dark(#FBE3C6, #16303F);
+  --sky-3: light-dark(#F3BC8C, #35596A);
+  --sun: light-dark(#FFF4DD, #C4D3D4);
+  --halo: light-dark(rgba(255, 244, 221, .4), rgba(196, 211, 212, .07));
+  --far-1: light-dark(#E3A787, #1C3B4B);
+  --far-2: light-dark(#CF8C6C, #17303E);
+  --tree: light-dark(#A89A63, #1D3A3A);
+  --wall-1: light-dark(#B9694C, #452A2A);
+  --wall-2: light-dark(#A85A3E, #3A2324);
+  --brick: light-dark(#B5472A, #6B3125);
+  --brick-2: light-dark(#9C3D25, #57291F);
+  --mortar: light-dark(rgba(255, 238, 220, .2), rgba(0, 0, 0, .28));
+  --stone: light-dark(#EAD9BF, #93877A);
+  --roof: light-dark(#354650, #1C2C37);
+  --roof-light: light-dark(#4D606B, #2A3F4C);
+  --glass: light-dark(#8FB0B4, #F0C071);
+  --lit-1: light-dark(#FFEDC4, #FFE0A0);
+  --lit-2: light-dark(#F7C36A, #F0A94A);
+  --box: light-dark(#F1ECE0, #C9CCC8);
+  --glow: light-dark(rgba(255, 217, 138, 0), rgba(255, 217, 138, .8)); /* lights that only the night shows */
+  --sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --mono: "Pforte Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+:root[data-theme="light"] { color-scheme: light }
+:root[data-theme="dark"] { color-scheme: dark }
+
+* { box-sizing: border-box; min-width: 0 }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--sans); overflow-x: clip; -webkit-font-smoothing: antialiased }
+h1, h2, h3, p, ul, ol, dl, dd, pre, figure { margin: 0; padding: 0 }
+ul, ol { list-style: none }
+h1 { font-size: clamp(34px, 4.1vw, 52px); line-height: 1.06; letter-spacing: -.028em; font-weight: 700; text-wrap: balance }
+h2 { font-size: clamp(30px, 3.5vw, 44px); line-height: 1.08; letter-spacing: -.024em; font-weight: 700; text-wrap: balance; max-width: 21em }
+h3 { font-size: 20px; line-height: 1.25; letter-spacing: -.01em; font-weight: 650 }
+a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness: 1px }
+a:hover { color: var(--ink) }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 4px }
+::selection { background: var(--accent); color: #fff }
+code, pre, .terminal { font-family: var(--mono) }
+code { font-size: .92em; overflow-wrap: anywhere }
+.wrap { max-width: 1280px; margin-inline: auto; padding-inline: max(4vw, 20px) }
+section { padding-block: clamp(56px, 7vw, 104px) }
+section.wrap { padding-inline: max(4vw, 20px) }
+.lead { font-size: clamp(17px, 1.5vw, 19px); line-height: 1.55; color: var(--soft); max-width: 40em; text-wrap: pretty }
+h2 + .lead { margin-top: 18px }
+.sand { background: var(--sand) }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 9; background: var(--ink); color: var(--bg); padding: 12px 16px }
+.skip:focus { left: 8px }
+
+/* --- the first screen --- */
+.hero { position: relative; overflow: clip; background: linear-gradient(var(--sky-1) 24%, var(--sky-2) 68%, var(--sky-3) 88%) }
+.bar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px }
+.brand { display: inline-flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); text-decoration: none; min-height: 44px }
+.brand svg { width: 34px; height: 34px }
+.enamel { fill: #1B3F5C }
+nav { display: flex; gap: 4px }
+nav a { color: var(--ink); text-decoration: none; padding: 10px 12px; min-height: 44px; font-size: 16px; font-weight: 500 }
+nav a:hover { text-decoration: underline }
+.intro { position: relative; z-index: 2; padding-top: clamp(20px, 4.4vw, 60px) }
+.intro .lead { margin-top: 20px; max-width: 33em }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px }
+.button { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 22px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none }
+.button:hover { background: var(--accent-hover); color: #fff }
+.quiet { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink) }
+.quiet:hover { background: var(--ink); color: var(--bg) }
+.facts { margin-top: 18px; font-size: 15px; color: var(--muted) }
+.scene { position: relative; height: 330px; margin-top: -8px }
+.scene > svg { position: absolute; right: -14px; bottom: 0; width: 878px; height: 390px; overflow: visible; display: block }
+@media (min-width: 600px) {
+  .scene { height: 430px; margin-top: -40px }
+  .scene > svg { right: 0; width: 1152px; height: 512px }
+}
+@media (min-width: 1160px) {
+  .hero { height: 760px }
+  .intro > * { max-width: 600px }
+  .scene { position: absolute; inset: auto 0 0 0; height: 640px; margin: 0 }
+  .scene > svg { width: 1440px; height: 640px }
+}
+@media (min-width: 1440px) { .scene > svg { right: auto; left: calc(50% - 720px) } .intro > * { max-width: 680px } }
+
+/* --- the picture --- */
+.mortar { stroke: var(--mortar); fill: none }
+.slat { stroke: rgba(0, 0, 0, .3); fill: none; stroke-width: 1.5 }
+.lit-1 { stop-color: var(--lit-1) } .lit-2 { stop-color: var(--lit-2) }
+.sun { fill: var(--sun) } .halo { fill: var(--halo) }
+.far-1 { fill: var(--far-1) } .far-2 { fill: var(--far-2) } .trees { fill: var(--tree) }
+.wall-1 { fill: var(--wall-1) } .wall-2 { fill: var(--wall-2) }
+.brick { fill: var(--brick) } .brick-2 { fill: var(--brick-2) }
+.stone { fill: var(--stone) } .plinth { fill: #14232E; fill-opacity: .38 } .under { fill: #14232E; fill-opacity: .26 } .shade { fill: #14232E; fill-opacity: .24 }
+.roof { fill: var(--roof) } .roof-light, .glazing { fill: var(--roof-light) } .roof-bars { stroke: var(--roof); stroke-width: 2; fill: none; opacity: .7 }
+.lodge .roof-bars { stroke: #000; opacity: .18 }
+.windows > path:first-child { fill: var(--glass) }
+.smoke { fill: light-dark(#FFF1D8, #5C7480); opacity: .85 }
+.iron { fill: var(--roof) } .bulb { fill: var(--lit-1) }
+.glow { stop-color: var(--glow) } .glow-end { stop-color: rgba(255, 217, 138, 0) }
+.lights { opacity: .7 }
+.racks { fill: #2A3943 } .leds { stroke: #FFD98A; stroke-width: 2.4; stroke-dasharray: 3 3; fill: none }
+.shutter { fill: light-dark(#8C979B, #4A5A64) }
+.board { fill: #14232E } .sign { fill: #F5F3EE; font: 600 22px var(--mono) }
+.ready { fill: #7FD08A } .loading { fill: #F2B84B }
+.slot { fill: #F8E9D6; font: 600 17px var(--sans); text-anchor: middle }
+.frame-w { fill: light-dark(#FBF8F1, #B9B3A8) }
+.porter > path { fill: #1B3047 } .porter .shirt { fill: #F5F3EE } .skin { fill: #E0A982 } .desk { fill: #5B2D1C }
+.door-f { fill: var(--stone) } .door { fill: light-dark(#23525A, #1C3F47) }
+.kerb { fill: light-dark(#9A968C, #3A4A54) } .road { fill: var(--band) } .line { fill: #F5F3EE; opacity: .8 }
+.box { fill: var(--box) } .box-shade { fill: #14232E; opacity: .16 } .truck { fill: light-dark(#6C7D87, #5A6B76) } .pane { fill: light-dark(#DDEBEA, #2B4350) }
+.van { fill: light-dark(#E0A12E, #C98C26) } .bag, .coat { fill: light-dark(#0C7780, #1F979D) } .frame { stroke: light-dark(#0C7780, #1F979D); stroke-width: 4 }
+.tyre { stroke: light-dark(#0B151C, #05090C); stroke-width: 4 } .spokes { stroke: #9BA7AD; stroke-width: 1.2 } .leg { stroke: #22313B; stroke-width: 8 }
+.number { fill: #14232E; font: 750 34px var(--sans); text-anchor: middle; letter-spacing: -.02em } .light { fill: #fff; font-size: 26px }
+.name { fill: #DDE3E6; font: 500 17px var(--sans); text-anchor: middle }
+.post { fill: #D9D3C6 } .stop { fill: #E5532F } .go { fill: #7FD08A }
+@media (max-width: 599px) { .name, .slot { font-size: 22px } .sign { font-size: 22px } }
+
+/* --- the queue to play with --- */
+.ink { background: var(--band); color: #EDEFEF }
+.ink.ink a { color: #EE9A7D }
+section.ink { padding-block: clamp(24px, 3vw, 44px) clamp(48px, 6vw, 80px) }
+.try { display: grid; gap: 28px }
+.controls { color: #C3CBD0; font-size: 16px }
+#controls:not([hidden]) { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px }
+#controls label { grid-column: span 2 }
+#controls button { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; border: 0; border-radius: 10px; background: #263947; color: #fff; font: 600 16px/1.2 var(--sans); text-align: left; cursor: pointer }
+#controls button:hover { background: #34495A }
+#controls button svg { width: 62px; height: 42px; flex: none }
+#controls button .lights { display: none }
+#controls i { font-style: normal }
+#controls small { display: block; margin-top: 3px; font-size: 14px; font-weight: 400; color: #C3CBD0 }
+#controls label { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; color: #EDEFEF }
+#other { appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid #A5B0B7; border-radius: 5px; cursor: pointer }
+#other:checked { background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.500 8.200 15 16 5.500' fill='none' stroke='%23fff' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); border-color: var(--accent) }
+#controls .plain { background: none; box-shadow: inset 0 0 0 1.5px #5D7080; justify-content: center; min-height: 48px }
+.terminal { background: var(--panel); border-radius: 12px; padding: clamp(16px, 2vw, 26px); font-size: 14px; line-height: 1.7; color: #C3CBD0 }
+#said { font: 600 18px/1.4 var(--sans); color: #fff; min-height: 2.8em }
+#head { margin-top: 10px; white-space: pre-wrap }
+#head b { color: #fff; font-weight: 600 }
+.terminal table { border-collapse: collapse; width: 100%; margin-top: 12px }
+.terminal tbody + tbody::before { content: ""; display: block; height: 12px }
+.terminal th { text-align: left; font-weight: 400; color: #94A2AB }
+.terminal td, .terminal th { padding: 0 14px 0 0; vertical-align: baseline; white-space: nowrap }
+.terminal td:last-child { white-space: normal; width: 60% }
+#waiting td:first-child, #running td:first-child { color: #fff; font-weight: 600 }
+.note { margin-top: 16px; font: 14px/1.5 var(--sans); color: #A5B0B7 } .note code { font-size: 13px }
+@media (min-width: 600px) { #said { min-height: 1.4em } .terminal { min-height: 440px } }
+@media (max-width: 599px) {
+  #controls button:not(.plain) { flex-direction: column; gap: 6px; padding: 10px 4px; text-align: center } #controls i { display: none }
+  #said { min-height: 4.2em }
+}
+@media (max-width: 619px) {
+  .terminal { min-height: 590px }
+  .terminal tr:not([hidden]) { display: grid; grid-template-columns: 7ch 5ch 1fr 7ch; column-gap: 6px; align-items: baseline }
+  .terminal td, .terminal th { padding: 0 }
+  .terminal td:last-child { grid-column: 1 / -1; width: auto; color: #A5B0B7; padding-bottom: 6px }
+  .terminal th:last-child, #running td:last-child { display: none }
+}
+@media (min-width: 1000px) {
+  .try { grid-template-columns: 340px 1fr; gap: 48px }
+  #controls:not([hidden]) { grid-template-columns: 1fr } #controls label { grid-column: auto }
+}
+
+/* --- the rules --- */
+.rules { display: grid; gap: 40px 56px; margin-top: 44px }
+.rules > div { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; border-top: 1px solid var(--rule); padding-top: 20px }
+.rules p { color: var(--soft); font-size: 16px }
+.rules code { margin-top: 8px; padding: 12px 14px; border-radius: 8px; background: light-dark(#14232E, #070E14); color: #EDEFEF; font-size: 13.5px; line-height: 1.55; overflow-wrap: break-word }
+@media (min-width: 720px) { .rules { grid-template-columns: 1fr 1fr } }
+@media (min-width: 1100px) { .rules { grid-template-columns: repeat(3, 1fr) } .rules > div { grid-row: span 3; grid-template-rows: subgrid; row-gap: 8px } }
+
+/* --- the measurement --- */
+figure { margin-top: 36px }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 15px }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 9px; vertical-align: -1px }
+.k-editor::before { background: var(--editor) } .k-bench::before { background: var(--bench) }
+#chart { position: relative; margin-top: 8px }
+#chart h3 { margin-top: 18px; font-size: 17px }
+#chart svg { display: block; width: 100%; overflow: visible }
+.lane { height: 70px } .axis { height: 26px }
+#chart rect { width: calc(100% - 2px) } #chart .b { fill: var(--bench) } #chart .e { fill: var(--editor) } #chart .b:hover, #chart .e:hover { filter: brightness(1.08) }
+#chart text { font: 14px var(--sans); fill: var(--ink) } #chart .in { fill: light-dark(#14232E, #fff); text-anchor: middle } #chart .total { font-weight: 700; font-size: 17px }
+#chart .wait { stroke: var(--editor); stroke-width: 2; fill: none } #chart .dot { fill: var(--editor); stroke: var(--sand); stroke-width: 2 }
+#chart .axis text { fill: var(--muted); text-anchor: middle; font-variant-numeric: tabular-nums } #chart .axis .first { text-anchor: start } #chart .grid { stroke: var(--rule) }
+#tip { position: absolute; z-index: 2; padding: 8px 12px; border-radius: 7px; background: #14232E; color: #fff; font-size: 14px; line-height: 1.4; pointer-events: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, .18) }
+#tip b { display: block }
+figcaption { margin-top: 18px; font-size: 15px; color: var(--muted); max-width: 52em }
+details { margin-top: 14px; font-size: 16px }
+summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: var(--link); font-weight: 500 }
+summary::before { content: "+"; width: 1.1em; font-weight: 700 } [open] > summary::before { content: "–" }
+main table { border-collapse: collapse; width: 100% }
+main td, main th { padding: 12px 18px 12px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule) }
+main thead th { font-size: 15px; font-weight: 500; color: var(--muted) }
+#numbers { max-width: 760px; font-variant-numeric: tabular-nums } #numbers td + td, #numbers th + th { text-align: right } .mark { font-weight: 650 }
+@media (max-width: 600px) { #numbers { font-size: 14px } #numbers td, #numbers th { padding-right: 6px } #numbers thead th { font-size: 13px } }
+
+/* --- the brick wall with the figures --- */
+.brickwork { color: #fff; background: var(--brickwork) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='78' height='42'%3E%3Cpath d='M0 .500H78M0 21.500H78M19.500 0V21M58.500 21V42' stroke='%23fff' stroke-opacity='.09' fill='none'/%3E%3C/svg%3E") }
+.brickwork .lead, .brickwork p { color: #FBE9DF }
+dl { display: grid; gap: 28px 40px; margin: 40px 0 36px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) }
+dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 10px }
+dd { font-size: clamp(44px, 5vw, 64px); line-height: 1; font-weight: 700; letter-spacing: -.035em } dt { max-width: 15em; line-height: 1.4 }
+
+/* --- set it up --- */
+.steps { margin: 44px 0 32px; display: grid; gap: 32px }
+.steps li { display: grid; gap: 14px; border-top: 1px solid var(--rule); padding-top: 22px }
+.steps p { color: var(--soft); font-size: 16px; margin-top: 6px }
+.steps .code { position: relative } .code + .code { margin-top: 10px }
+.steps pre { overflow-x: auto; padding: 18px 20px; border-radius: 10px; background: light-dark(#14232E, #070E14); color: #EDEFEF; font-size: 14.5px; line-height: 1.65 }
+.steps pre code { font-size: inherit; overflow-wrap: normal }
+.copy { position: absolute; right: 8px; top: 8px; min-height: 44px; min-width: 76px; border: 0; border-radius: 7px; background: #263947; color: #fff; font: 600 14px var(--sans); cursor: pointer }
+.copy:hover { background: #34495A }
+.code pre { padding-right: 100px }
+@media (max-width: 599px) { .steps pre { font-size: 13.5px; padding: 16px } .code pre { padding-top: 60px; padding-right: 16px } }
+@media (min-width: 900px) { .steps li { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 48px } }
+
+/* --- for whom, and the others --- */
+.fit { display: grid; gap: 36px 64px; margin-top: 36px }
+.fit ul { margin-top: 12px } .fit li { padding: 11px 0 11px 30px; border-top: 1px solid var(--rule); position: relative }
+.fit li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 14px; height: 8px; border: solid var(--editor); border-width: 0 0 2.5px 2.5px; rotate: -45deg }
+.fit > div + div li::before { width: 14px; height: 0; top: 24px; rotate: none; border-color: var(--accent); border-width: 0 0 2.5px }
+.sub { margin-top: clamp(48px, 6vw, 80px); font-size: 26px } .sub + p { margin: 10px 0 20px; max-width: 44em; color: var(--soft) }
+.stack { font-size: 16px } .stack tbody th { font-weight: 650; white-space: nowrap }
+@media (min-width: 800px) { .fit { grid-template-columns: 1fr 1fr } }
+@media (max-width: 859px) {
+  .stack thead { display: none } .stack, .stack tbody { display: block }
+  .stack tr { display: grid; padding-block: 16px; border-top: 1px solid var(--rule) } .stack th { font-size: 18px }
+  .stack td, .stack th { border: 0; padding: 3px 0 } .stack td { display: grid; grid-template-columns: 9.5em 1fr; font-weight: 400 } .stack td::before { content: attr(data-l); color: var(--muted) }
+}
+
+/* --- the end --- */
+footer { padding-block: 48px; font-size: 16px; color: #C3CBD0 }
+footer .wrap { display: grid; gap: 28px 56px }
+footer .brand { color: #fff } footer li, footer a { min-height: 32px; display: inline-block; padding-block: 4px } footer li { display: block; padding: 0 }
+@media (min-width: 800px) { footer .wrap { grid-template-columns: 1.4fr 1fr 1.2fr } }
+@media (max-width: 599px) { nav a:not(.always) { display: none } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
