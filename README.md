@@ -6,6 +6,9 @@ queue for all of them, loads a model when it is asked for, stops it when
 nobody needs it, and can stop it before the machine runs out of memory.
 `pforte top` shows what is going on.
 
+Try the queue in your browser, by the real rules and without installing
+anything: [pforte.turing.technology](https://pforte.turing.technology)
+
 *Pforte* is German for the gate of a monastery or a factory, with someone
 in the lodge who decides who comes in and when. It has nothing to do with
 [progwise/pforte](https://github.com/progwise/pforte), an identity service of

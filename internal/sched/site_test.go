@@ -44,11 +44,15 @@ for (const { slots, steps } of JSON.parse(raw)) {
 }`
 
 // The website shows a queue "by the real rules" (site/queue.js): it must do and
-// say the same as the scheduler. Needs node; without it the test is skipped.
+// say the same as the scheduler. Needs a node that starts; without it the test
+// is skipped.
 func TestTheWebsiteQueuesTheSame(t *testing.T) {
 	node, err := exec.LookPath("node")
 	if err != nil {
 		t.Skip("no node")
+	}
+	if err := exec.Command(node, "--version").Run(); err != nil {
+		t.Skip("node does not start:", err) // e.g. a version manager without a version
 	}
 	page, err := filepath.Abs("../../site/queue.js")
 	if err != nil {
