@@ -83,9 +83,9 @@ NVIDIA card the queue works, the check does not. macOS builds but nobody has
 tried it, Windows does not build. [ADR 0005](docs/adr/0005-supported-machines.md)
 has the table.
 
-It keeps one model in memory at a time. If you want several at once, or need
-no priorities, look at [llama-swap](https://github.com/mostlygeek/llama-swap):
-it gives priorities to models instead of clients, and it runs on more systems.
+It keeps one model in memory at a time. If you want several at once, need no
+priorities or use another system, one of the [alternatives](#alternatives)
+suits you better.
 
 ## Getting started
 
@@ -197,6 +197,77 @@ for the user of the Pforte), JSON:
 | `POST /v1/leases` `{"client","model","ttl_seconds"}`, `GET /v1/leases/{id}`, `DELETE /v1/leases/{id}` | hold a model loaded; a lease ends when nobody asks for it within its time to live (2 minutes) |
 | `GET /v1/activity?since=<RFC 3339>&exclude=<client>` | requests of the other clients since then |
 | `POST /v1/unload` | stop the model unless it is busy (409) |
+
+## Alternatives
+
+Good programs solve parts of this problem, and some do what the Pforte cannot.
+The Pforte is the small one among them: one machine, one model at a time, and
+a strict order by client. What follows comes from their own documentation,
+read on 31 December 2026.
+
+- **More slots.** The simplest way needs no other program: with
+  `--parallel 4`,
+  [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md#using-multiple-models)
+  works on four requests at once. They share the speed of the machine, and
+  whoever comes fifth waits in order of arrival. *Enough if your machine is
+  fast and nobody minds a short wait.*
+- **[Ollama](https://docs.ollama.com/faq),
+  [LM Studio](https://lmstudio.ai/docs/developer/core/ttl-and-auto-evict),
+  [Lemonade](https://lemonade-server.ai/docs/guide/configuration/multi-model/).**
+  They download models, load them on demand and make room when you ask for
+  another. There is no easier start. Requests wait in line, and their
+  documentation names no way to let one program go first. *Take one if you are
+  alone with your model, or if all your programs matter the same.*
+- **[LocalAI](https://localai.io/docs/).** A whole platform for a team: chat,
+  images and speech, users with roles and quotas. A request can name one of
+  three classes, interactive, normal or batch, and the higher goes first. When
+  memory runs short it can unload idle models; one that is answering stays.
+  *Take it if you want more than a gate.*
+- **[llama-swap](https://github.com/mostlygeek/llama-swap).** Starts and stops
+  any model server, keeps several models in memory if you allow it, has a web
+  interface and runs on macOS and Windows, too. Its priorities belong to
+  models, not to clients. Beyond a limit for each model it turns requests away
+  instead of letting them wait. *Take it if you switch between many models.*
+- **[ollamaMQ](https://github.com/Chleba/ollamaMQ),
+  [ProxyLM.GO](https://github.com/MaxWD/ProxyLM.GO).** The closest relatives:
+  queues in front of servers that already run, on several machines if you
+  like. ollamaMQ gives every user a fair share and lets one you pick go first;
+  it knows them by the name their program sends. ProxyLM.GO finishes
+  everything for the loaded model before it switches. *Take one if you have
+  several machines, or want fair shares instead of priorities.*
+- **[LiteLLM](https://docs.litellm.ai/docs/scheduler).** One address for more
+  than a hundred providers, with keys, budgets and a dashboard. Its queue with
+  priorities is a beta, and each request sets its own priority. For keys there
+  are [reserved shares](https://docs.litellm.ai/docs/proxy/dynamic_rate_limit)
+  of a rate limit, in the paid edition. It does not start model servers. *Take
+  it if you also pay for models in the cloud.*
+- **[vLLM](https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/),
+  [SGLang](https://docs.sglang.io/docs/advanced_features/server_arguments).**
+  Engines for many users on strong graphics cards. Both can sort requests by a
+  priority that the request brings along. SGLang can even interrupt a running
+  answer for a more urgent one, which the Pforte does not. One server holds
+  one model. *Take one if a single model serves a whole company. For clusters
+  with Kubernetes there is [llm-d](https://llm-d.ai/), with priorities and
+  fair shares.*
+- **[HAProxy](https://docs.haproxy.org/3.2/configuration.html).** The classic
+  proxy limits how many requests reach a server at once and can sort the
+  waiting ones by class. That is a queue with priorities, but it knows nothing
+  about models: which one is loaded and which one fits into memory. *Enough if
+  one model stays loaded for good and you know HAProxy.*
+
+| | Who goes first | When all are busy | Loads models | When memory is short | Keys |
+|---|---|---|---|---|---|
+| **Pforte** | the client with the higher priority | requests wait, ten minutes unless you change it | on demand, one at a time | loading waits; a guard can stop the model | one for each client, with its priority |
+| llama.cpp | first come, first served, as we measured | requests wait | on demand in router mode, up to four | unloads idle models, if you set a margin; loads in any case | several |
+| Ollama | first come, first served | requests wait, up to 512 of them | on demand, several if they fit | requests wait until idle models are unloaded | none for the local API |
+| LM Studio | not described | requests wait | on demand, one at a time unless you change it | guardrails decide whether a model loads | several, with rights |
+| Lemonade | not described | requests wait | on demand, one of each kind unless you change it | unloads idle models, if you switch that on | one for all |
+| LocalAI | the request of the higher class | requests wait, or error 429 beyond a limit you set | on demand, several | unloads idle models, if you switch that on | for each user, with quotas |
+| llama-swap | the model with the higher priority | requests wait while a model loads; beyond a limit: error 429 | on demand, several if you allow it | you declare the sizes, nothing is measured | several, with rights |
+| ollamaMQ | a user you pick, then whoever used it least lately | requests wait, up to 100 for each user | leaves that to the servers | leaves that to the servers | one for all |
+| ProxyLM.GO | requests for the loaded model | requests wait | leaves that to the servers | leaves that to the servers | one for each client |
+| LiteLLM | the request with the higher priority (beta) | requests wait | leaves that to the servers | leaves that to the servers | for each user, with budgets |
+| vLLM | the request with the higher priority, if you switch that on | requests wait | one, from start to end | takes what is free when it starts | several |
 
 ## Development
 

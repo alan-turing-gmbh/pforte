@@ -302,7 +302,7 @@ curl http://127.0.0.1:7810/v1/chat/completions \
   <p>The <a href="https://github.com/alan-turing-gmbh/pforte/blob/main/docs/user-journey.md">user journey</a> goes on from here: a second model, a crash, a start with the machine.</p>
 </section>
 
-<section class="sand" id="compare">
+<section class="sand" id="fit">
 <div class="wrap">
   <h2>Is it for you?</h2>
   <div class="fit">
@@ -320,19 +320,40 @@ curl http://127.0.0.1:7810/v1/chat/completions \
       <li>you want to put it on the internet: it speaks plain HTTP and belongs behind a proxy or a VPN</li>
     </ul></div>
   </div>
-  <h3 class="sub">What others do</h3>
-  <p>All of these are good programs, and each solves another part of the problem. From their own documentation, read on 31 December 2026.</p>
-  <table class="stack">
-    <thead><tr><th>Program</th><th>Who goes first</th><th>When all are busy</th><th>Loads models</th><th>When memory is short</th></tr></thead>
-    <tbody>
-      <tr class="mark"><th scope="row">Pforte</th><td data-l="Who goes first">the client with the higher priority</td><td data-l="When all are busy">requests wait, ten minutes unless you change it</td><td data-l="Loads models">on demand, one at a time</td><td data-l="Memory is short">loading waits; a guard stops the model</td></tr>
-      <tr><th scope="row"><a href="https://github.com/mostlygeek/llama-swap">llama-swap</a></th><td data-l="Who goes first">the model with the higher priority</td><td data-l="When all are busy">beyond a limit for each model: error 429</td><td data-l="Loads models">on demand, several at once if you group them</td><td data-l="Memory is short">not described</td></tr>
-      <tr><th scope="row"><a href="https://docs.ollama.com/faq">Ollama</a></th><td data-l="Who goes first">first come, first served</td><td data-l="When all are busy">requests wait, up to 512 of them</td><td data-l="Loads models">on demand, several if they fit</td><td data-l="Memory is short">requests wait, idle models make room</td></tr>
-      <tr><th scope="row"><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp router</a></th><td data-l="Who goes first">not described</td><td data-l="When all are busy">not described</td><td data-l="Loads models">on demand, up to four</td><td data-l="Memory is short">optional margin, loads anyway if it does not fit</td></tr>
-      <tr><th scope="row"><a href="https://docs.litellm.ai/docs/scheduler">LiteLLM</a></th><td data-l="Who goes first">the request with the higher priority (beta)</td><td data-l="When all are busy">requests wait</td><td data-l="Loads models">no, it passes requests on</td><td data-l="Memory is short">not described</td></tr>
-    </tbody>
-  </table>
 </div>
+</section>
+
+<section class="wrap" id="compare">
+  <h2>Other ways to share a model</h2>
+  <p class="lead">Good programs solve parts of this problem, and some do what the Pforte cannot. The Pforte is the small one among them: one machine, one model at a time, and a strict order by client. What follows comes from their own documentation, read on 31&nbsp;December 2026.</p>
+  <ul class="ways">
+    <li><h3>More slots</h3><p>The simplest way needs no other program: with <code>--parallel 4</code>, <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md#using-multiple-models">llama.cpp</a> works on four requests at once. They share the speed of the machine, and whoever comes fifth waits in order of arrival.</p><p class="when">Enough if your machine is fast and nobody minds a short wait.</p></li>
+    <li><h3><a href="https://docs.ollama.com/faq">Ollama</a>, <a href="https://lmstudio.ai/docs/developer/core/ttl-and-auto-evict">LM Studio</a>, <a href="https://lemonade-server.ai/docs/guide/configuration/multi-model/">Lemonade</a></h3><p>They download models, load them on demand and make room when you ask for another. There is no easier start. Requests wait in line, and their documentation names no way to let one program go first.</p><p class="when">Take one if you are alone with your model, or if all your programs matter the same.</p></li>
+    <li><h3><a href="https://localai.io/docs/">LocalAI</a></h3><p>A whole platform for a team: chat, images and speech, users with roles and quotas. A request can name one of three classes, interactive, normal or batch, and the higher goes first. When memory runs short it can unload idle models; one that is answering stays.</p><p class="when">Take it if you want more than a gate.</p></li>
+    <li><h3><a href="https://github.com/mostlygeek/llama-swap">llama-swap</a></h3><p>Starts and stops any model server, keeps several models in memory if you allow it, has a web interface and runs on macOS and Windows, too. Its priorities belong to models, not to clients. Beyond a limit for each model it turns requests away instead of letting them wait.</p><p class="when">Take it if you switch between many models.</p></li>
+    <li><h3><a href="https://github.com/Chleba/ollamaMQ">ollamaMQ</a>, <a href="https://github.com/MaxWD/ProxyLM.GO">ProxyLM.GO</a></h3><p>The closest relatives: queues in front of servers that already run, on several machines if you like. ollamaMQ gives every user a fair share and lets one you pick go first; it knows them by the name their program sends. ProxyLM.GO finishes everything for the loaded model before it switches.</p><p class="when">Take one if you have several machines, or want fair shares instead of priorities.</p></li>
+    <li><h3><a href="https://docs.litellm.ai/docs/scheduler">LiteLLM</a></h3><p>One address for more than a hundred providers, with keys, budgets and a dashboard. Its queue with priorities is a beta, and each request sets its own priority. For keys there are <a href="https://docs.litellm.ai/docs/proxy/dynamic_rate_limit">reserved shares</a> of a rate limit, in the paid edition. It does not start model servers.</p><p class="when">Take it if you also pay for models in the cloud.</p></li>
+    <li><h3><a href="https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/">vLLM</a>, <a href="https://docs.sglang.io/docs/advanced_features/server_arguments">SGLang</a></h3><p>Engines for many users on strong graphics cards. Both can sort requests by a priority that the request brings along. SGLang can even interrupt a running answer for a more urgent one, which the Pforte does not. One server holds one model.</p><p class="when">Take one if a single model serves a whole company. For clusters with Kubernetes there is <a href="https://llm-d.ai/">llm-d</a>, with priorities and fair shares.</p></li>
+    <li><h3><a href="https://docs.haproxy.org/3.2/configuration.html">HAProxy</a></h3><p>The classic proxy limits how many requests reach a server at once and can sort the waiting ones by class. That is a queue with priorities, but it knows nothing about models: which one is loaded and which one fits into memory.</p><p class="when">Enough if one model stays loaded for good and you know HAProxy.</p></li>
+  </ul>
+  <details id="side" open><summary>Side by side</summary>
+    <table class="stack">
+      <thead><tr><th>Program</th><th>Who goes first</th><th>When all are busy</th><th>Loads models</th><th>When memory is short</th><th>Keys</th></tr></thead>
+      <tbody>
+        <tr class="mark"><th scope="row">Pforte</th><td data-l="Who goes first">the client with the higher priority</td><td data-l="When all are busy">requests wait, ten minutes unless you change it</td><td data-l="Loads models">on demand, one at a time</td><td data-l="Memory is short">loading waits; a guard can stop the model</td><td data-l="Keys">one for each client, with its priority</td></tr>
+        <tr><th scope="row">llama.cpp</th><td data-l="Who goes first">first come, first served, as we measured</td><td data-l="When all are busy">requests wait</td><td data-l="Loads models">on demand in router mode, up to four</td><td data-l="Memory is short">unloads idle models, if you set a margin; loads in any case</td><td data-l="Keys">several</td></tr>
+        <tr><th scope="row">Ollama</th><td data-l="Who goes first">first come, first served</td><td data-l="When all are busy">requests wait, up to 512 of them</td><td data-l="Loads models">on demand, several if they fit</td><td data-l="Memory is short">requests wait until idle models are unloaded</td><td data-l="Keys">none for the local API</td></tr>
+        <tr><th scope="row">LM Studio</th><td data-l="Who goes first">not described</td><td data-l="When all are busy">requests wait</td><td data-l="Loads models">on demand, one at a time unless you change it</td><td data-l="Memory is short">guardrails decide whether a model loads</td><td data-l="Keys">several, with rights</td></tr>
+        <tr><th scope="row">Lemonade</th><td data-l="Who goes first">not described</td><td data-l="When all are busy">requests wait</td><td data-l="Loads models">on demand, one of each kind unless you change it</td><td data-l="Memory is short">unloads idle models, if you switch that on</td><td data-l="Keys">one for all</td></tr>
+        <tr><th scope="row">LocalAI</th><td data-l="Who goes first">the request of the higher class</td><td data-l="When all are busy">requests wait, or error 429 beyond a limit you set</td><td data-l="Loads models">on demand, several</td><td data-l="Memory is short">unloads idle models, if you switch that on</td><td data-l="Keys">for each user, with quotas</td></tr>
+        <tr><th scope="row">llama-swap</th><td data-l="Who goes first">the model with the higher priority</td><td data-l="When all are busy">requests wait while a model loads; beyond a limit: error 429</td><td data-l="Loads models">on demand, several if you allow it</td><td data-l="Memory is short">you declare the sizes, nothing is measured</td><td data-l="Keys">several, with rights</td></tr>
+        <tr><th scope="row">ollamaMQ</th><td data-l="Who goes first">a user you pick, then whoever used it least lately</td><td data-l="When all are busy">requests wait, up to 100 for each user</td><td data-l="Loads models">leaves that to the servers</td><td data-l="Memory is short">leaves that to the servers</td><td data-l="Keys">one for all</td></tr>
+        <tr><th scope="row">ProxyLM.GO</th><td data-l="Who goes first">requests for the loaded model</td><td data-l="When all are busy">requests wait</td><td data-l="Loads models">leaves that to the servers</td><td data-l="Memory is short">leaves that to the servers</td><td data-l="Keys">one for each client</td></tr>
+        <tr><th scope="row">LiteLLM</th><td data-l="Who goes first">the request with the higher priority (beta)</td><td data-l="When all are busy">requests wait</td><td data-l="Loads models">leaves that to the servers</td><td data-l="Memory is short">leaves that to the servers</td><td data-l="Keys">for each user, with budgets</td></tr>
+        <tr><th scope="row">vLLM</th><td data-l="Who goes first">the request with the higher priority, if you switch that on</td><td data-l="When all are busy">requests wait</td><td data-l="Loads models">one, from start to end</td><td data-l="Memory is short">takes what is free when it starts</td><td data-l="Keys">several</td></tr>
+      </tbody>
+    </table>
+  </details>
 </section>
 </main>
 

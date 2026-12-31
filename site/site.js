@@ -316,3 +316,7 @@ for (const pre of document.querySelectorAll('.steps pre')) {
   pre.replaceWith(box)
   box.append(pre, button)
 }
+
+// --- the comparison, folded on a small screen -----------------------------------------
+
+if (matchMedia('(max-width: 859px)').matches) $('#side').open = false

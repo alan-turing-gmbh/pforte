@@ -37,4 +37,5 @@ for: nothing leaves the house.
 - Somebody has to put a new version on the server; it does not happen by
   itself on a push.
 - The comparison with other programs ages. It carries the date it was read,
-  and goes when nobody has looked at it for a year.
+  and goes when nobody has looked at it for a year. It stands in the README,
+  too: whoever changes one changes both.
