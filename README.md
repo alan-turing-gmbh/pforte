@@ -201,9 +201,9 @@ for the user of the Pforte), JSON:
 ## Alternatives
 
 Good programs solve parts of this problem, and some do what the Pforte cannot.
-The Pforte is the small one among them: one machine, one model at a time, and
-a strict order by client. What follows comes from their own documentation,
-read on 31 December 2026.
+The Pforte is one of the small ones: one program for one machine, which loads
+one model at a time and serves its clients in a strict order. What follows
+comes from their own documentation, read on 31 December 2026.
 
 - **More slots.** The simplest way needs no other program: with
   `--parallel 4`,
@@ -228,13 +228,22 @@ read on 31 December 2026.
   interface and runs on macOS and Windows, too. Its priorities belong to
   models, not to clients. Beyond a limit for each model it turns requests away
   instead of letting them wait. *Take it if you switch between many models.*
+- **[AttoRouter](https://github.com/PhantomPhoton/AttoRouter),
+  [slotpin](https://github.com/headbouyJB/slotpin),
+  [gpu-queue](https://github.com/amih/gpu-queue).** The closest relatives,
+  small gates with priorities. AttoRouter goes by the key of the client, as
+  the Pforte does, spreads requests over several machines and has a web page;
+  it never loads a model itself. slotpin goes by patterns in the text of a
+  request and works with llama.cpp and Gufo. gpu-queue shares one NVIDIA card
+  between Ollama, ComfyUI and other programs. *Take one if something else
+  loads your models, or if you make pictures on the same card.*
 - **[ollamaMQ](https://github.com/Chleba/ollamaMQ),
-  [ProxyLM.GO](https://github.com/MaxWD/ProxyLM.GO).** The closest relatives:
-  queues in front of servers that already run, on several machines if you
-  like. ollamaMQ gives every user a fair share and lets one you pick go first;
-  it knows them by the name their program sends. ProxyLM.GO finishes
-  everything for the loaded model before it switches. *Take one if you have
-  several machines, or want fair shares instead of priorities.*
+  [ProxyLM.GO](https://github.com/MaxWD/ProxyLM.GO).** Queues in front of
+  servers that already run, on several machines if you like. ollamaMQ gives
+  every user a fair share and lets one you pick go first; it knows them by the
+  name their program sends. ProxyLM.GO finishes everything for the loaded
+  model before it switches. *Take one if you have several machines, or want
+  fair shares instead of priorities.*
 - **[LiteLLM](https://docs.litellm.ai/docs/scheduler).** One address for more
   than a hundred providers, with keys, budgets and a dashboard. Its queue with
   priorities is a beta, and each request sets its own priority. For keys there
@@ -264,6 +273,9 @@ read on 31 December 2026.
 | Lemonade | not described | requests wait | on demand, one of each kind unless you change it | unloads idle models, if you switch that on | one for all |
 | LocalAI | the request of the higher class | requests wait, or error 429 beyond a limit you set | on demand, several | unloads idle models, if you switch that on | for each user, with quotas |
 | llama-swap | the model with the higher priority | requests wait while a model loads; beyond a limit: error 429 | on demand, several if you allow it | you declare the sizes, nothing is measured | several, with rights |
+| AttoRouter | the client with the higher priority | requests wait, up to 200 of them | leaves that to the servers | leaves that to the servers | one for each client, with its priority |
+| slotpin | the request your rules put first, if you switch that on; who waits moves up | requests wait, ten minutes unless you change it | leaves that to the server | leaves that to the server | none |
+| gpu-queue | the program with the higher priority; who waits moves up | requests wait | leaves that to Ollama and ComfyUI | has the last program free the card first | none, a name in the address instead |
 | ollamaMQ | a user you pick, then whoever used it least lately | requests wait, up to 100 for each user | leaves that to the servers | leaves that to the servers | one for all |
 | ProxyLM.GO | requests for the loaded model | requests wait | leaves that to the servers | leaves that to the servers | one for each client |
 | LiteLLM | the request with the higher priority (beta) | requests wait | leaves that to the servers | leaves that to the servers | for each user, with budgets |
